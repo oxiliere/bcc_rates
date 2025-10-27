@@ -1,6 +1,6 @@
 [project]
 name = "bcc-rates"
-version = "1.0.0"
+version = "1.0.1"
 description = "Currency exchange rates and converter using live data from Banque Centrale du Congo (BCC)"
 readme = "README.md"
 authors = [

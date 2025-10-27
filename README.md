@@ -12,13 +12,16 @@
 - 💱 **Currency conversion** with precise calculations
 - 🖥️ **Command-line interface** for quick conversions
 - 🎯 **Interactive mode** for multiple conversions
-- 📦 **Easy installation** via GitHub
-- 🧪 **Comprehensive test suite**
 - 🔧 **Type hints** for better development experience
 
 ## 🚀 Installation
 
-### From GitHub 
+### From PyPI (recommended)
+```bash
+pip install bcc-rates
+```
+
+### From GitHub
 ```bash
 pip install git+https://github.com/oxiliere/bcc_rates.git
 ```
@@ -382,8 +385,8 @@ If you encounter any issues or have questions:
 
 ## 🔗 Links
 
+- **PyPI Package**: [https://pypi.org/project/bcc-rates/](https://pypi.org/project/bcc-rates/)
 - **Source Code**: [https://github.com/oxiliere/bcc_rates](https://github.com/oxiliere/bcc_rates)
-- **Installation**: `pip install git+https://github.com/oxiliere/bcc_rates.git`
 - **BCC Official Website**: [https://www.bcc.cd/](https://www.bcc.cd/)
 
 ---
