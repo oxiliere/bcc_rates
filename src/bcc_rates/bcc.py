@@ -24,10 +24,10 @@ class BCCBankSource(AbstractBankSource):
         raise ValueError(f"Currency {cur} not found in BCC rates")
 
     def get_values(
-        self, curs: List[str] | None = None, cache=False
+        self, curs: List[str] | None = None
     ) -> List[SourceValue]:
         """Get exchange rates for multiple currencies."""
-        if not self._cache_valid or not cache:
+        if not self._cache_valid:
             self.sync(cache=True)
 
         if curs is None:
@@ -41,7 +41,7 @@ class BCCBankSource(AbstractBankSource):
 
         return result
 
-    def sync(self, cache=False) -> List[SourceValue]:
+    def sync(self, cache=True) -> List[SourceValue]:
         """Synchronize exchange rates from BCC website."""
         html_content = load_data(self.url)
         if html_content is None:
@@ -77,10 +77,10 @@ class AsyncBCCBankSource(AbstractAsyncBankSource):
         raise ValueError(f"Currency {cur} not found in BCC rates")
 
     async def get_values(
-        self, curs: List[str] | None = None, cache=False
+        self, curs: List[str] | None = None
     ) -> List[SourceValue]:
         """Get exchange rates for multiple currencies."""
-        if not self._cache_valid or not cache:
+        if not self._cache_valid:
             await self.sync(cache=True)
 
         if curs is None:
@@ -94,7 +94,7 @@ class AsyncBCCBankSource(AbstractAsyncBankSource):
 
         return result
 
-    async def sync(self, cache=False) -> List[SourceValue]:
+    async def sync(self, cache=True) -> List[SourceValue]:
         """Synchronize exchange rates from BCC website."""
         html_content = await aload_data(self.url)
         if html_content is None:

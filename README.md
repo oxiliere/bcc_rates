@@ -3,15 +3,17 @@
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**BCC Rates** is a Python library and command-line tool for fetching real-time currency exchange rates from the **Banque Centrale du Congo (BCC)**. It provides both synchronous and asynchronous APIs for seamless integration into your applications.
+**BCC Rates** is a Python library and command-line tool for fetching real-time currency exchange rates from multiple sources including the **Banque Centrale du Congo (BCC)** and **Open Exchange Rates (OXR)**. It provides both synchronous and asynchronous APIs for seamless integration into your applications.
 
 ## 🌟 Features
 
-- 📊 **Real-time exchange rates** from BCC official website
+- 📊 **Multiple data sources**: BCC official website and Open Exchange Rates API
 - 🔄 **Synchronous and asynchronous** API support
 - 💱 **Currency conversion** with precise calculations
+- 🔀 **Backend comparison** - Compare rates from different sources
 - 🖥️ **Command-line interface** for quick conversions
 - 🎯 **Interactive mode** for multiple conversions
+- ⚡ **Async mode** for better performance
 - 🔧 **Type hints** for better development experience
 
 ## 🚀 Installation
@@ -47,14 +49,23 @@ uv sync
 After installation, use the `bcc_exchange` command:
 
 ```bash
-# Show all available exchange rates
+# Show all available exchange rates (BCC by default)
 bcc_exchange --list
 
 # Convert currencies
 bcc_exchange 100 USD EUR
 
+# Use OXR backend
+bcc_exchange --backend oxr 100 USD EUR
+
+# Compare rates from both sources
+bcc_exchange --compare
+
 # Interactive mode
 bcc_exchange --interactive
+
+# Async mode for better performance
+bcc_exchange --async-mode 100 USD EUR
 
 # Quiet mode (result only)
 bcc_exchange --quiet 1000 EUR CDF
@@ -65,7 +76,7 @@ bcc_exchange --quiet 1000 EUR CDF
 #### Synchronous Usage
 
 ```python
-from bcc_rates import BCCBankSource
+from bcc_rates import BCCBankSource, OXRBankSource
 from dinero import Dinero, currencies
 
 # Initialize the BCC source
@@ -83,13 +94,23 @@ print(f"1 USD = {usd_rate.amount} CDF")
 amount = Dinero(100, currencies.USD)
 converted = bcc.to(amount, "EUR")
 print(f"100 USD = {converted.amount} EUR")
+
+# Using OXR backend
+import os
+os.environ['OXR_API_KEY'] = 'your_api_key_here'
+
+oxr = OXRBankSource()
+rates = oxr.sync()
+oxr.set_cdf_as_base()  # Convert to CDF base
+usd_rate = oxr.get_value("USD")
+print(f"1 USD = {usd_rate.amount} CDF (from OXR)")
 ```
 
 #### Asynchronous Usage
 
 ```python
 import asyncio
-from bcc_rates import AsyncBCCBankSource
+from bcc_rates import AsyncBCCBankSource, AsyncOXRBankSource
 from dinero import Dinero, currencies
 
 async def main():
@@ -108,6 +129,14 @@ async def main():
     amount = Dinero(50, currencies.GBP)
     converted = await bcc.to(amount, "USD")
     print(f"50 GBP = {converted.amount} USD")
+    
+    # Parallel fetching from multiple sources
+    oxr = AsyncOXRBankSource()
+    bcc_rates, oxr_rates = await asyncio.gather(
+        bcc.sync(),
+        oxr.sync()
+    )
+    print(f"BCC: {len(bcc_rates)} rates, OXR: {len(oxr_rates)} rates")
 
 # Run async function
 asyncio.run(main())
@@ -136,16 +165,41 @@ bcc_exchange 1000 EUR CDF
 bcc_exchange --async-mode 50 GBP USD
 ```
 
+### Backend Selection
+
+```bash
+# Use BCC backend (default)
+bcc_exchange --backend bcc --list
+bcc_exchange -b bcc 100 USD EUR
+
+# Use OXR backend (requires API key)
+export OXR_API_KEY="your_api_key_here"
+bcc_exchange --backend oxr --list
+bcc_exchange -b oxr 100 USD CDF
+
+# Compare rates from both sources
+bcc_exchange --compare
+bcc_exchange -c
+
+# Compare with async mode (faster)
+bcc_exchange --compare --async-mode
+bcc_exchange -c -a
+```
+
 ### Interactive Mode
 
 ```bash
+# Interactive mode with BCC
 bcc_exchange --interactive
+
+# Interactive mode with OXR
+bcc_exchange --backend oxr --interactive
 ```
 
 This starts an interactive session where you can perform multiple conversions:
 
 ```
-🔄 Interactive Currency Converter
+🔄 Interactive Currency Converter (BCC)
 Enter 'quit' to exit
 ------------------------------
 Available currencies: AOA, AUD, BIF, CAD, CDF, CHF, CNY, EUR, GBP, JPY, RWF, TZS, UGX, USD, XAF, XDR, ZAR, ZMW
@@ -179,13 +233,36 @@ class BCCBankSource:
     def __init__(self, url: str = "https://www.bcc.cd/"):
         """Initialize BCC source with optional custom URL."""
     
-    def sync(self, cache: bool = False) -> List[SourceValue]:
+    def sync(self, cache: bool = True) -> List[SourceValue]:
         """Fetch all exchange rates from BCC."""
     
     def get_value(self, currency: str) -> SourceValue:
         """Get exchange rate for specific currency."""
     
-    def get_values(self, currencies: List[str] = None, cache: bool = False) -> List[SourceValue]:
+    def get_values(self, currencies: List[str] = None) -> List[SourceValue]:
+        """Get exchange rates for multiple currencies."""
+    
+    def to(self, base: Dinero, target: str | Currency) -> Dinero:
+        """Convert currency amount to target currency."""
+```
+
+#### `OXRBankSource` (Synchronous)
+
+```python
+class OXRBankSource:
+    def __init__(self, api_key: str = None):
+        """Initialize OXR source with API key (or from OXR_API_KEY env var)."""
+    
+    def sync(self, cache: bool = True) -> List[SourceValue]:
+        """Fetch all exchange rates from OXR API."""
+    
+    def set_cdf_as_base(self):
+        """Convert rates to use CDF as base currency (same format as BCC)."""
+    
+    def get_value(self, currency: str) -> SourceValue:
+        """Get exchange rate for specific currency."""
+    
+    def get_values(self, currencies: List[str] = None) -> List[SourceValue]:
         """Get exchange rates for multiple currencies."""
     
     def to(self, base: Dinero, target: str | Currency) -> Dinero:
@@ -199,13 +276,36 @@ class AsyncBCCBankSource:
     def __init__(self, url: str = "https://www.bcc.cd/"):
         """Initialize async BCC source with optional custom URL."""
     
-    async def sync(self, cache: bool = False) -> List[SourceValue]:
+    async def sync(self, cache: bool = True) -> List[SourceValue]:
         """Fetch all exchange rates from BCC."""
     
     async def get_value(self, currency: str) -> SourceValue:
         """Get exchange rate for specific currency."""
     
-    async def get_values(self, currencies: List[str] = None, cache: bool = False) -> List[SourceValue]:
+    async def get_values(self, currencies: List[str] = None) -> List[SourceValue]:
+        """Get exchange rates for multiple currencies."""
+    
+    async def to(self, base: Dinero, target: str | Currency) -> Dinero:
+        """Convert currency amount to target currency."""
+```
+
+#### `AsyncOXRBankSource` (Asynchronous)
+
+```python
+class AsyncOXRBankSource:
+    def __init__(self, api_key: str = None):
+        """Initialize async OXR source with API key (or from OXR_API_KEY env var)."""
+    
+    async def sync(self, cache: bool = True) -> List[SourceValue]:
+        """Fetch all exchange rates from OXR API."""
+    
+    def set_cdf_as_base(self):
+        """Convert rates to use CDF as base currency (same format as BCC)."""
+    
+    async def get_value(self, currency: str) -> SourceValue:
+        """Get exchange rate for specific currency."""
+    
+    async def get_values(self, currencies: List[str] = None) -> List[SourceValue]:
         """Get exchange rates for multiple currencies."""
     
     async def to(self, base: Dinero, target: str | Currency) -> Dinero:
@@ -223,8 +323,8 @@ class SourceValue:
 
 ### Supported Currencies
 
-The library supports all currencies available on the BCC website, including:
-
+#### BCC Backend
+Supports all currencies available on the BCC website (~17 currencies):
 - **USD** - US Dollar
 - **EUR** - Euro
 - **GBP** - British Pound
@@ -235,7 +335,12 @@ The library supports all currencies available on the BCC website, including:
 - **AUD** - Australian Dollar
 - **ZAR** - South African Rand
 - **CDF** - Congolese Franc (base currency)
-- And many more...
+- And more...
+
+#### OXR Backend
+Supports 170+ currencies from Open Exchange Rates API, including all major world currencies.
+
+**Note:** OXR requires an API key. Get one free at [openexchangerates.org](https://openexchangerates.org/)
 
 ## 🧪 Development
 
@@ -336,7 +441,7 @@ async def get_multiple_rates():
     bcc = AsyncBCCBankSource()
     
     # Fetch all rates
-    rates = await bcc.sync(cache=True)
+    rates = await bcc.sync()
     
     # Process rates
     major_currencies = ["USD", "EUR", "GBP", "JPY"]
@@ -348,6 +453,36 @@ async def get_multiple_rates():
             print(f"{currency} not available")
 
 asyncio.run(get_multiple_rates())
+```
+
+### Comparing Multiple Sources
+
+```python
+import asyncio
+from bcc_rates import AsyncBCCBankSource, AsyncOXRBankSource
+
+async def compare_sources():
+    bcc = AsyncBCCBankSource()
+    oxr = AsyncOXRBankSource()
+    
+    # Fetch from both sources in parallel
+    bcc_rates, oxr_rates = await asyncio.gather(
+        bcc.sync(),
+        oxr.sync()
+    )
+    
+    # Convert OXR to CDF base
+    oxr.set_cdf_as_base()
+    
+    # Compare USD rates
+    bcc_usd = await bcc.get_value("USD")
+    oxr_usd = await oxr.get_value("USD")
+    
+    print(f"BCC: 1 USD = {bcc_usd.amount:,.4f} CDF")
+    print(f"OXR: 1 USD = {oxr_usd.amount:,.4f} CDF")
+    print(f"Difference: {abs(bcc_usd.amount - oxr_usd.amount):,.4f} CDF")
+
+asyncio.run(compare_sources())
 ```
 
 ## 🤝 Contributing
@@ -371,9 +506,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🙏 Acknowledgments
 
 - **Banque Centrale du Congo (BCC)** for providing the exchange rate data
+- **Open Exchange Rates** for their comprehensive currency API
 - **Dinero** library for currency handling
 - **BeautifulSoup** for HTML parsing
 - **aiohttp** for async HTTP requests
+- **requests** for synchronous HTTP requests
 
 ## 📞 Support
 
