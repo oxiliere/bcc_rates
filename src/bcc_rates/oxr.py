@@ -1,18 +1,16 @@
-import os
 from typing import List, Dict
 import json
 from .base import AbstractAsyncBankSource, AbstractBankSource, SourceValue
 from .utils import load_data, aload_data, parse_data
+from . import settings
 
 
-
-
-OXR_API_KEY = os.getenv("OXR_API_KEY")
+OXR_API_KEY = settings.OXR_API_KEY
 OXR_BASE_URL = "https://openexchangerates.org/api/latest.json"
 
 
 class OXRBankSource(AbstractBankSource):
-    def __init__(self, api_key: str = OXR_API_KEY):
+    def __init__(self, api_key: str | None = OXR_API_KEY):
         self.api_key = api_key
         self.base_url = OXR_BASE_URL
         self._cache: Dict[str, SourceValue] = {}
@@ -91,7 +89,7 @@ class OXRBankSource(AbstractBankSource):
         return result
 
 class AsyncOXRBankSource(AbstractAsyncBankSource):
-    def __init__(self, api_key: str = OXR_API_KEY):
+    def __init__(self, api_key: str | None = OXR_API_KEY):
         self.api_key = api_key
         self.base_url = OXR_BASE_URL
         self._cache: Dict[str, SourceValue] = {}

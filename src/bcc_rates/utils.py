@@ -1,10 +1,16 @@
 import re
+import ssl
 import requests
+import urllib3
 import aiohttp
 from typing import List, Optional
+
 from decimal import Decimal, InvalidOperation
 from bs4 import BeautifulSoup
 from .base import SourceValue
+from . import settings
+
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 
 def parse_data(html_content: str) -> List[SourceValue]:
@@ -68,7 +74,7 @@ def load_data(url: str, timeout: int = 30) -> Optional[str]:
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
         }
-        response = requests.get(url, headers=headers, timeout=timeout)
+        response = requests.get(url, headers=headers, timeout=timeout, verify=settings.SSL_VERIFY)
         response.raise_for_status()
         return response.text
     except requests.RequestException as e:
@@ -91,9 +97,15 @@ async def aload_data(url: str, timeout: int = 30) -> Optional[str]:
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
         }
 
+        if not settings.SSL_VERIFY:
+            ssl_context: ssl.SSLContext | bool = ssl.create_default_context()
+            ssl_context.check_hostname = False
+            ssl_context.verify_mode = ssl.CERT_NONE
+        else:
+            ssl_context = True
         timeout_config = aiohttp.ClientTimeout(total=timeout)
         async with aiohttp.ClientSession(timeout=timeout_config) as session:
-            async with session.get(url, headers=headers) as response:
+            async with session.get(url, headers=headers, ssl=ssl_context) as response:
                 response.raise_for_status()
                 return await response.text()
 
