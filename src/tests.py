@@ -65,11 +65,11 @@ MOCK_HTML = """
 # Currencies absent from dinero's built-in catalog (XAF, XDR)
 MOCK_HTML_EXTRA_CURRENCIES = """
 <table>
-    <thead><tr><th>Code</th><th>Devise</th><th>Moyen</th></tr></thead>
+    <thead><tr><th>Code</th><th>Devise</th><th>Vente</th></tr></thead>
     <tbody>
-        <tr><td>USD</td><td>Dollar américain</td><td>2 265,5900</td></tr>
-        <tr><td>XAF</td><td>Franc CFA (CEMAC)</td><td>3,8200</td></tr>
-        <tr><td>XDR</td><td>Droits de tirage spéciaux (FMI)</td><td>3 057,5850</td></tr>
+        <tr><td>USD</td><td>Dollar américain</td><td>2 316,6900</td></tr>
+        <tr><td>XAF</td><td>Franc CFA (CEMAC)</td><td>3,9100</td></tr>
+        <tr><td>XDR</td><td>Droits de tirage spéciaux (FMI)</td><td>3 126,5400</td></tr>
     </tbody>
 </table>
 """
@@ -142,17 +142,17 @@ class TestUtils(unittest.IsolatedAsyncioTestCase):
         # Check USD
         usd = next(r for r in result if r.currency == "USD")
         self.assertEqual(usd.currency, "USD")
-        self.assertEqual(usd.amount, Decimal("2221.9798"))
+        self.assertEqual(usd.amount, Decimal("2272.4596"))
 
         # Check EUR
         eur = next(r for r in result if r.currency == "EUR")
         self.assertEqual(eur.currency, "EUR")
-        self.assertEqual(eur.amount, Decimal("2579.2370"))
+        self.assertEqual(eur.amount, Decimal("2637.2271"))
 
         # Check GBP
         gbp = next(r for r in result if r.currency == "GBP")
         self.assertEqual(gbp.currency, "GBP")
-        self.assertEqual(gbp.amount, Decimal("2961.8501"))
+        self.assertEqual(gbp.amount, Decimal("3028.4508"))
 
     def test_parse_data_empty(self):
         """Test parsing empty HTML."""
@@ -174,7 +174,7 @@ class TestUtils(unittest.IsolatedAsyncioTestCase):
         """Test that rows with an unparsable rate are skipped."""
         html = """
         <table>
-            <thead><tr><th>Code</th><th>Devise</th><th>Moyen</th></tr></thead>
+            <thead><tr><th>Code</th><th>Devise</th><th>Vente</th></tr></thead>
             <tbody>
                 <tr><td>USD</td><td>Dollar américain</td><td>2 265,5900</td></tr>
                 <tr><td>EUR</td><td>Euro</td><td>-</td></tr>
@@ -192,7 +192,7 @@ class TestUtils(unittest.IsolatedAsyncioTestCase):
         """Test that a CDF suffix on the rate is ignored."""
         html = """
         <table>
-            <thead><tr><th>Code</th><th>Devise</th><th>Moyen</th></tr></thead>
+            <thead><tr><th>Code</th><th>Devise</th><th>Vente</th></tr></thead>
             <tbody>
                 <tr><td>USD</td><td>Dollar américain</td><td>2 265,5900 CDF</td></tr>
             </tbody>
@@ -287,7 +287,7 @@ class TestBCCBankSource(unittest.TestCase):
         usd_value = self.bcc.get_value("USD")
 
         self.assertEqual(usd_value.currency, "USD")
-        self.assertEqual(usd_value.amount, Decimal("2221.9798"))
+        self.assertEqual(usd_value.amount, Decimal("2272.4596"))
 
     @patch("bcc_rates.bcc.load_data")
     def test_get_value_case_insensitive(self, mock_load):
@@ -411,7 +411,7 @@ class TestAsyncBCCBankSource(unittest.IsolatedAsyncioTestCase):
         usd_value = await self.bcc.get_value("USD")
 
         self.assertEqual(usd_value.currency, "USD")
-        self.assertEqual(usd_value.amount, Decimal("2221.9798"))
+        self.assertEqual(usd_value.amount, Decimal("2272.4596"))
 
     @patch("bcc_rates.bcc.aload_data", new_callable=AsyncMock)
     async def test_get_value_not_found(self, mock_aload):

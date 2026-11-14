@@ -326,7 +326,7 @@ class SourceValue:
 #### BCC Backend
 Rates are read from the official "Cours de change" table of the BCC
 ([https://www.bcc.cd/marche-des-changes/cours-de-change](https://www.bcc.cd/marche-des-changes/cours-de-change)).
-The **middle rate** ("Moyen", in CDF) is used for every listed currency (~21 currencies):
+The **selling rate** ("Vente", in CDF) is used for every listed currency (~21 currencies):
 - **USD** - US Dollar
 - **EUR** - Euro
 - **GBP** - British Pound

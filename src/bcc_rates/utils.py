@@ -43,13 +43,13 @@ def _parse_rate(text: str) -> Optional[Decimal]:
 
 
 def _find_rate_columns(table) -> Optional[Tuple[int, int]]:
-    """Return the (code, middle rate) column indexes of a rates table."""
+    """Return the (code, selling rate) column indexes of a rates table."""
     headers = [_normalize_header(th.get_text()) for th in table.find_all("th")]
 
-    if "code" not in headers or "moyen" not in headers:
+    if "code" not in headers or "vente" not in headers:
         return None
 
-    return headers.index("code"), headers.index("moyen")
+    return headers.index("code"), headers.index("vente")
 
 
 def parse_data(html_content: str) -> List[SourceValue]:
@@ -57,7 +57,7 @@ def parse_data(html_content: str) -> List[SourceValue]:
 
     Reads the official rates table published on
     https://www.bcc.cd/marche-des-changes/cours-de-change and keeps the
-    middle rate ("Moyen", in CDF) of each listed currency.
+    selling rate ("Vente", in CDF) of each listed currency.
 
     Args:
         html_content: HTML string containing the rates table
