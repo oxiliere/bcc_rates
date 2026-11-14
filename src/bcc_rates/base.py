@@ -6,6 +6,18 @@ from dinero.types import Currency
 from dinero import currencies, Dinero
 from .exceptions import InvalidCurrency
 
+# ISO 4217 currencies missing from dinero's built-in catalog.
+# Both XAF and XDR have no minor unit (exponent 0).
+EXTRA_CURRENCIES: dict[str, Currency] = {
+    "XAF": {"code": "XAF", "base": 10, "exponent": 0},
+    "XDR": {"code": "XDR", "base": 10, "exponent": 0},
+}
+
+
+def _to_decimal(value: int | float | str | Decimal) -> Decimal:
+    """Normalize a numeric value to Decimal for precise arithmetic."""
+    return value if isinstance(value, Decimal) else Decimal(str(value))
+
 
 @dataclass(slots=True)
 class SourceValue:
@@ -22,6 +34,9 @@ class CurrencyMixin:
         if hasattr(currencies, currency):
             return getattr(currencies, currency)
 
+        if currency in EXTRA_CURRENCIES:
+            return EXTRA_CURRENCIES[currency]
+
         raise InvalidCurrency(f"Invalid currency: {currency}")
 
 
@@ -32,9 +47,7 @@ class AbstractBankSource(ABC, CurrencyMixin):
         pass
 
     @abstractmethod
-    def get_values(
-        self, curs: List[str] | None = None, cache=False
-    ) -> List[SourceValue]:
+    def get_values(self, curs: List[str] | None = None) -> List[SourceValue]:
         pass
 
     @abstractmethod
@@ -57,8 +70,12 @@ class AbstractBankSource(ABC, CurrencyMixin):
         src_value = self.get_value(src)
         dst_value = self.get_value(dst)
 
-        src_amount = src_value.amount * base.amount
-        dst_amount = src_amount / dst_value.amount if dst_value.amount > 0 else 0
+        dst_rate = _to_decimal(dst_value.amount)
+        dst_amount = (
+            _to_decimal(src_value.amount) * _to_decimal(base.amount) / dst_rate
+            if dst_rate > 0
+            else Decimal(0)
+        )
 
         return Dinero(dst_amount, currency)
 
@@ -71,7 +88,7 @@ class AbstractAsyncBankSource(ABC, CurrencyMixin):
 
     @abstractmethod
     async def get_values(
-        self, curs: List[str] | None = None, cache=False
+        self, curs: List[str] | None = None
     ) -> List[SourceValue]:
         pass
 
@@ -95,7 +112,11 @@ class AbstractAsyncBankSource(ABC, CurrencyMixin):
         src_value = await self.get_value(src)
         dst_value = await self.get_value(dst)
 
-        src_amount = src_value.amount * base.amount
-        dst_amount = src_amount / dst_value.amount if dst_value.amount > 0 else 0
+        dst_rate = _to_decimal(dst_value.amount)
+        dst_amount = (
+            _to_decimal(src_value.amount) * _to_decimal(base.amount) / dst_rate
+            if dst_rate > 0
+            else Decimal(0)
+        )
 
         return Dinero(dst_amount, currency)

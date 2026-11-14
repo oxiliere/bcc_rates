@@ -202,7 +202,7 @@ This starts an interactive session where you can perform multiple conversions:
 🔄 Interactive Currency Converter (BCC)
 Enter 'quit' to exit
 ------------------------------
-Available currencies: AOA, AUD, BIF, CAD, CDF, CHF, CNY, EUR, GBP, JPY, RWF, TZS, UGX, USD, XAF, XDR, ZAR, ZMW
+Available currencies: AED, AOA, AUD, BIF, CAD, CDF, CHF, CNY, EUR, GBP, INR, JPY, KWD, RWF, SAR, TZS, UGX, USD, XAF, XDR, ZAR, ZMW
 
 Enter amount (or 'quit'): 100
 From currency: USD
@@ -230,7 +230,7 @@ bcc_exchange --quiet 100 USD EUR
 
 ```python
 class BCCBankSource:
-    def __init__(self, url: str = "https://www.bcc.cd/"):
+    def __init__(self, url: str = "https://www.bcc.cd/marche-des-changes/cours-de-change"):
         """Initialize BCC source with optional custom URL."""
     
     def sync(self, cache: bool = True) -> List[SourceValue]:
@@ -273,7 +273,7 @@ class OXRBankSource:
 
 ```python
 class AsyncBCCBankSource:
-    def __init__(self, url: str = "https://www.bcc.cd/"):
+    def __init__(self, url: str = "https://www.bcc.cd/marche-des-changes/cours-de-change"):
         """Initialize async BCC source with optional custom URL."""
     
     async def sync(self, cache: bool = True) -> List[SourceValue]:
@@ -324,7 +324,9 @@ class SourceValue:
 ### Supported Currencies
 
 #### BCC Backend
-Supports all currencies available on the BCC website (~17 currencies):
+Rates are read from the official "Cours de change" table of the BCC
+([https://www.bcc.cd/marche-des-changes/cours-de-change](https://www.bcc.cd/marche-des-changes/cours-de-change)).
+The **middle rate** ("Moyen", in CDF) is used for every listed currency (~21 currencies):
 - **USD** - US Dollar
 - **EUR** - Euro
 - **GBP** - British Pound
@@ -333,6 +335,11 @@ Supports all currencies available on the BCC website (~17 currencies):
 - **JPY** - Japanese Yen
 - **CNY** - Chinese Yuan
 - **AUD** - Australian Dollar
+- **AED** - UAE Dirham
+- **INR** - Indian Rupee
+- **KWD** - Kuwaiti Dinar
+- **SAR** - Saudi Riyal
+- **XDR** - IMF Special Drawing Rights
 - **ZAR** - South African Rand
 - **CDF** - Congolese Franc (base currency)
 - And more...
@@ -351,23 +358,20 @@ Supports 170+ currencies from Open Exchange Rates API, including all major world
 git clone https://github.com/oxiliere/bcc_rates.git
 cd bcc_rates
 
-# Install with uv (recommended)
+# Install with uv (recommended, includes dev tools)
 uv sync
 
-# Or with pip
-pip install -e ".[dev]"
+# Or with pip (runtime dependencies only)
+pip install -e .
 ```
 
 ### Running Tests
 
 ```bash
-# Run all tests
-uv run python -m pytest
+# Run all tests (unittest, sync and async)
+uv run python -m unittest discover -s src -p "tests.py" -v
 
-# Run with coverage
-uv run python -m pytest --cov=bcc_rates
-
-# Run specific test file
+# Or run the test file directly
 uv run python src/tests.py
 ```
 
@@ -387,12 +391,6 @@ uv run python src/bcc_rates/cli.py --help
 ```bash
 # Format code
 uv run black src/
-
-# Type checking
-uv run mypy src/
-
-# Linting
-uv run flake8 src/
 ```
 
 ## 📋 Examples
@@ -524,7 +522,7 @@ If you encounter any issues or have questions:
 
 - **PyPI Package**: [https://pypi.org/project/bcc-rates/](https://pypi.org/project/bcc-rates/)
 - **Source Code**: [https://github.com/oxiliere/bcc_rates](https://github.com/oxiliere/bcc_rates)
-- **BCC Official Website**: [https://www.bcc.cd/](https://www.bcc.cd/)
+- **BCC Official Website**: [Cours de change](https://www.bcc.cd/marche-des-changes/cours-de-change)
 
 ---
 

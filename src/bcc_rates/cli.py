@@ -8,7 +8,7 @@ This module provides a command-line interface for the BCC currency exchange rate
 import asyncio
 import argparse
 import sys
-from dinero import Dinero, currencies
+from dinero import Dinero
 from .bcc import BCCBankSource, AsyncBCCBankSource
 from .oxr import OXRBankSource, AsyncOXRBankSource
 
@@ -23,7 +23,7 @@ def print_header(backend="bcc"):
     else:
         print("� BCC Exchange - Currency Converter")
         print("📊 Live Exchange Rates from Banque Centrale du Congo")
-        print("🌐 Source: https://www.bcc.cd/")
+        print("🌐 Source: https://www.bcc.cd/marche-des-changes/cours-de-change")
     print("=" * 60)
 
 
@@ -84,7 +84,7 @@ def convert_currency(source, amount, from_cur, to_cur):
             return amount * float(from_rate.amount)
         else:
             # Convert between foreign currencies
-            source_currency = getattr(currencies, from_cur)
+            source_currency = source.get_currency(from_cur)
             source_amount = Dinero(amount, source_currency)
             result = source.to(source_amount, to_cur)
             return result.amount
@@ -396,7 +396,7 @@ async def async_main(args):
                 result = args.amount * float(from_rate.amount)
             else:
                 # Cross-currency conversion
-                source_currency = getattr(currencies, from_cur)
+                source_currency = source.get_currency(from_cur)
                 source_amount = Dinero(args.amount, source_currency)
                 converted = await source.to(source_amount, to_cur)
                 result = converted.amount

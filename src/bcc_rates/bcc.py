@@ -6,7 +6,9 @@ from .utils import load_data, aload_data, parse_data
 class BCCBankSource(AbstractBankSource):
     """Synchronous BCC Bank source for currency exchange rates."""
 
-    def __init__(self, url: str = "https://www.bcc.cd/"):
+    def __init__(
+        self, url: str = "https://www.bcc.cd/marche-des-changes/cours-de-change"
+    ):
         self.url = url
         self._cache: Dict[str, SourceValue] = {}
         self._cache_valid = False
@@ -59,7 +61,9 @@ class BCCBankSource(AbstractBankSource):
 class AsyncBCCBankSource(AbstractAsyncBankSource):
     """Asynchronous BCC Bank source for currency exchange rates."""
 
-    def __init__(self, url: str = "https://www.bcc.cd/"):
+    def __init__(
+        self, url: str = "https://www.bcc.cd/marche-des-changes/cours-de-change"
+    ):
         self.url = url
         self._cache: Dict[str, SourceValue] = {}
         self._cache_valid = False
