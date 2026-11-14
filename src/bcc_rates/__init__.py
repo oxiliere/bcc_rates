@@ -12,7 +12,7 @@ __all__ = [
     "AbstractAsyncBankSource",
 ]
 
-__version__ = "1.1.2"
+__version__ = "1.1.3"
 __author__ = "Oxiliere <dev@oxiliere.com>"
 __email__ = "dev@oxiliere.com"
 __url__ = "https://github.com/oxiliere/bcc_rates"
